@@ -1,0 +1,30 @@
+version: "3.9"
+
+services:
+  bot:
+    build: .
+    env_file: .env
+    command: ["python", "-m", "telecast.app"]
+    volumes:
+      - ./data:/data
+    environment:
+      DB_DSN: sqlite:////data/telecast.db
+      TELETHON_SESSION: /data/telethon.session
+      AUDIO_CACHE_DIR: /data/audio
+      LOG_DIR: /data/logs
+    restart: unless-stopped
+
+  auth:
+    build: .
+    env_file: .env
+    command: ["python", "create_session.py"]
+    volumes:
+      - ./data:/data
+    environment:
+      DB_DSN: sqlite:////data/telecast.db
+      TELETHON_SESSION: /data/telethon.session
+      LOG_DIR: /data/logs
+      LOG_LEVEL: INFO
+    stdin_open: true
+    tty: true
+    profiles: ["manual"]
